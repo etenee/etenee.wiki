@@ -64,3 +64,43 @@ Backend tarjoilee datan selaimen osoitteessa
 sekä
 
     localhost:3001/fm
+
+
+## JSON:it
+
+palvelin tarjoilee dataa JSON muodossa.
+
+students endpointin data:
+> {"students": [
+>   {"firstName": "RaunoXu",
+>   "lastName": "Repomies",
+>   "id": 17299127,
+>   "totalCredits": 10,
+>   "passedCourses": [
+>     {"code": 12345,
+>     "date": "11-06-1989",
+>     "name": "Johdatusohjelmointiin",
+>     "credits": 5}
+>     ],
+>   "courses": [{
+>     "code": 123456,
+>     "date": "11-06-2017",
+>     "name": "Etäännytys ohjelmointiin",
+>     "credits": 5
+>     }],
+>   "curriculum": {
+>     "ops": "FM",
+>     "version": "2012"
+>     }
+>   },
+
+endpoint siis tarjoilee students listan joka sisältää jokaista oppilasta kohden objektin. Oppilasobjekti sisältää attribuutteina listat käytäviä kursseja, opintosuunnitelmaa ja läpäistyjä kursseja varten, sekä oppilaan tietoja kuten etu ja sukunimen sekä opintopisteiden määrän, kuten myös opiskelijanumeron.
+
+
+palvelin tarjoilee myös opintosuunnitelmalistan, tällä hetkellä ainoana vaihtoehtona TOL:in opintosuunnitelman
+
+> {"courses": [
+>     {"code":"810136P","name": "Johdatus tietojenkäsittelytieteisiin", "credits": 5},
+>     {"code":"811120P","name":	"Diskreetit rakenteet", "credits":	5}, 
+
+tässä mallissa saadaan courses listan, joka sisältää yhden objektin kurssia kohden. Kurssin attribuutteina ovat kurssin koodi, nimi, sekä suorituksesta ansaittavat pistemäärät.
