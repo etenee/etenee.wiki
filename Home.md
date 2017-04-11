@@ -1,10 +1,33 @@
 Welcome to the etenee wiki!
 
 
-## Prototyyppivaiheen Backend
+## Backend
 
-Tällä hetkellä Backendin uusin versio löytyy uiTest branchista.
+Tällä hetkellä Backendin uusin versio löytyy testing branchista.
 Backend käyttää Noden Express-kirjastoa
+
+Backend käyttää clusterointia taakan jakamiseen usealle prosessoriytimelle.
+Server.js tiedostossa
+
+Else blokin sisälle jäävä koodi jaetaan eri workereille, joita perustetaan yksi laitteen prosessoriydintä kohden
+
+    let cluster = require('cluster');
+    //divide the app to workers (node solution for multithreading), one for each machine CPU
+    //this will improve speed and recovers from errors automatically
+    if (cluster.isMaster) {
+      const os = require('os');
+      console.log('Server type is ' + os.type());
+      // Count the machine's CPUs
+      var cpuCount = os.cpus().length;
+      // Create a worker for each CPU
+      for (var i = 0; i < cpuCount; i += 1) {
+        cluster.fork();
+      }
+    } else {
+      //this code belongs to cluster workers
+      //import express
+      var express = require('express');
+      var app = express();
 
 Backendin päätiedosto on Server.js
 
@@ -104,3 +127,56 @@ palvelin tarjoilee myös opintosuunnitelmalistan, tällä hetkellä ainoana vaih
 >     {"code":"811120P","name":	"Diskreetit rakenteet", "credits":	5}, 
 
 tässä mallissa saadaan courses listan, joka sisältää yhden objektin kurssia kohden. Kurssin attribuutteina ovat kurssin koodi, nimi, sekä suorituksesta ansaittavat pistemäärät.
+
+
+# Tietokannat
+
+Palvelin käyttää Sqlite3 tietokantaa. Tämä valinta on tehty helpon jakamisen ja versionhallinnan vuoksi. Sqlite kanta sijaitsee yhdessä tiedostossa nimeltä database.db, kansiossa EteneeBack/models/
+Koska tietokanta sijaitsee tiedostossa, on sen muokkaaminen ja palauttaminen vihreen tapahtuessa helppoa. Sqlite kannan voi helposti muuttaa tulevaisuudessa suoraan mySQL kannaksi.
+
+Tiedostossa server.js
+
+      var sqlite3 = require('sqlite3').verbose()
+      var db = new sqlite3.Database('./models/database.db')
+
+-riveillä palvelimelle tarjoillaan sqlite client sekä yhteys tietokantaan. 
+
+SQLite kannan käyttämiseen tarvitset Sqlite clientin. Se onnistuu helposti noudattamalla esim alla mainitun linkin sisältämiä ohjeita:
+https://www.tutorialspoint.com/sqlite/
+
+Tietokannassa on tällä hetkellä users taulu käyttäjille, students taulu oppilaita varten, curriculumGroup taulu joka sisältää jokaisen curriculumin nimet, sekä taulu jokaista curriculumia kohden, joka sisältää kyseisen curriculumin kurssit. Löytyy myös passedCourses taulu, joka sisältää kaikki käydyt kurssit. Kurssit on merkattu opiskelijan numerolla ja hyväksymispäivämäärällä.
+
+## scriptit
+
+scripts kansio sisältää Javascript tiedostot joita ajamalla aiemmin käytettyjä JSON tiedostoja voi syöttää suoraan tietokantaan. Scriptit ajetaan esim näin:
+
+    node conversion.js
+
+# Uudet endpointit ja tietokantahaku
+
+Kun palvelimeen ottaa yhteyden /studentsdb tai /curriculums endpointista, tarjoilee
+palvelin datan tällä kertaa omasta tietokannastaan.
+
+esim tiedostossa server.js seuraavassa blokissa suoritetaan tietokantahaku yhteyden muodostuksen jälkeen
+
+    app.get('/studentsdb/', function(req, res) {
+  	  //res.json(all);
+      db.all('SELECT * FROM students', function(err, row) {
+        console.log(row);
+      },
+      function(err, complete) {//tämä käynnistyy ensimmäisen haun jälkeen
+        //console.log('complete');
+        const list = { students: complete }
+        passedCourses(list, function(response) {//passedCourses funktio joka ajaa valmistuttuaan funktion, 
+        // joka tarjoilee vastauksen
+          if (response) {
+            res.json(response);
+          }
+        });
+      });
+    });
+
+Funktio tekee useita tietokantahakuja, ja muodostaa niistä JSON tiedoston. 
+PassedCourses on itse tehty moduuli, joka on sijoitettu kansioon custom_modules nimellä passedCoursesToStudents.js
+Funktioiden jakaminen moduuleihin on välttämätöntä, että asynkroninen koodi pysyy luettavana.
+
