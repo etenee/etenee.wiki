@@ -6,29 +6,6 @@ Welcome to the etenee wiki!
 Tällä hetkellä Backendin uusin versio löytyy testing branchista.
 Backend käyttää Noden Express-kirjastoa
 
-Backend käyttää clusterointia taakan jakamiseen usealle prosessoriytimelle.
-Server.js tiedostossa
-
-Else blokin sisälle jäävä koodi jaetaan eri workereille, joita perustetaan yksi laitteen prosessoriydintä kohden
-
-    let cluster = require('cluster');
-    //divide the app to workers (node solution for multithreading), one for each machine CPU
-    //this will improve speed and recovers from errors automatically
-    if (cluster.isMaster) {
-      const os = require('os');
-      console.log('Server type is ' + os.type());
-      // Count the machine's CPUs
-      var cpuCount = os.cpus().length;
-      // Create a worker for each CPU
-      for (var i = 0; i < cpuCount; i += 1) {
-        cluster.fork();
-      }
-    } else {
-      //this code belongs to cluster workers
-      //import express
-      var express = require('express');
-      var app = express();
-
 Backendin päätiedosto on Server.js
 
 Tässä sisällytetään express päätiedostoon
@@ -146,6 +123,27 @@ https://www.tutorialspoint.com/sqlite/
 
 Tietokannassa on tällä hetkellä users taulu käyttäjille, students taulu oppilaita varten, curriculumGroup taulu joka sisältää jokaisen curriculumin nimet, sekä taulu jokaista curriculumia kohden, joka sisältää kyseisen curriculumin kurssit. Löytyy myös passedCourses taulu, joka sisältää kaikki käydyt kurssit. Kurssit on merkattu opiskelijan numerolla ja hyväksymispäivämäärällä.
 
+### tietokantataulujen skeemat
+curriculumGroup
+
+     CREATE TABLE curriculumGroup (curriculumName TEXT);
+
+students
+
+     CREATE TABLE students (studentId integer PRIMARY KEY NOT NULL, firstName varchar(30), lastName varchar(30),
+     totalCredits integer, otherCredits integer, instructorId integer, curriculum varchar(30));
+passedCourses
+
+     CREATE TABLE passedCourses (courseId varchar(20), date TEXT, studentId integer);
+
+users
+
+     CREATE TABLE users (userId integer, firstName varchar(30), lastName varchar(30));
+
+mikä tahansa curriculum
+
+     CREATE TABLE curriculumLuk14(credits integer, courseId varchar(20) PRIMARY KEY NOT NULL, name varchar(30));
+
 ## scriptit
 
 scripts kansio sisältää Javascript tiedostot joita ajamalla aiemmin käytettyjä JSON tiedostoja voi syöttää suoraan tietokantaan. Scriptit ajetaan esim näin:
@@ -179,4 +177,30 @@ esim tiedostossa server.js seuraavassa blokissa suoritetaan tietokantahaku yhtey
 Funktio tekee useita tietokantahakuja, ja muodostaa niistä JSON tiedoston. 
 PassedCourses on itse tehty moduuli, joka on sijoitettu kansioon custom_modules nimellä passedCoursesToStudents.js
 Funktioiden jakaminen moduuleihin on välttämätöntä, että asynkroninen koodi pysyy luettavana.
+
+
+## Clustering
+
+Backend käyttää ns.clusterointia taakan jakamiseen usealle prosessoriytimelle.
+Server.js tiedostossa
+
+Else blokin sisälle jäävä koodi jaetaan eri workereille, joita perustetaan yksi laitteen prosessoriydintä kohden
+
+    let cluster = require('cluster');
+    //divide the app to workers (node solution for multithreading), one for each machine CPU
+    //this will improve speed and recovers from errors automatically
+    if (cluster.isMaster) {
+      const os = require('os');
+      console.log('Server type is ' + os.type());
+      // Count the machine's CPUs
+      var cpuCount = os.cpus().length;
+      // Create a worker for each CPU
+      for (var i = 0; i < cpuCount; i += 1) {
+        cluster.fork();
+      }
+    } else {
+      //this code belongs to cluster workers
+      //import express
+      var express = require('express');
+      var app = express();
 
