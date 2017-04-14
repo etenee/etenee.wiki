@@ -204,3 +204,13 @@ Else blokin sisälle jäävä koodi jaetaan eri workereille, joita perustetaan y
       var express = require('express');
       var app = express();
 
+
+# CSV tiedostojen importtaus tietokantaan
+
+Väestörekisteri keskusen sivuilta on ladattavissa CSV tiedostoina kaikkea mielenkiintoista suomalaisista nimistä.
+
+https://www.avoindata.fi/data/fi/dataset/none
+
+näitä taulukoita voidaan muuttaa sqlite3 clientillä suoraan tietokannoiksi. Alla linkki ohjeisiin
+
+http://www.sqlite.org/cvstrac/wiki?p=ImportingFiles
